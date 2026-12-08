@@ -1,0 +1,30 @@
+
+name: Online Boutique - Deploy to AWS
+
+on:
+  workflow_run:
+    workflows: ["Online Boutique CI - Build and Push Images"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to AWS EC2
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USER }}
+          key: ${{ secrets.AWS_SSH_KEY }}
+          script: |
+            cd /home/ubuntu/online-boutique-devops-project
+            git pull origin main
+            sudo kubectl apply -k aws-overlay
+            for deployment in $(sudo kubectl get deployments -o name); do
+              sudo kubectl rollout status "$deployment" --timeout=180s
+            done
