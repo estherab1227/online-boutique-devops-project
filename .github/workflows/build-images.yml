@@ -75,3 +75,29 @@ jobs:
             ghcr.io/${{ steps.owner.outputs.name }}/${{ matrix.service }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+  deploy-to-aws:
+    name: Deploy to AWS EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Online Boutique to Kubernetes
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USER }}
+          key: ${{ secrets.AWS_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /home/ubuntu/online-boutique-devops-project
+
+            git pull --ff-only origin main
+
+            sudo kubectl apply -k aws-overlay
+
+            for deployment in $(sudo kubectl get deployments -o name); do
+              sudo kubectl rollout status "$deployment" --timeout=180s
+            done
+
+            echo "Online Boutique deployment successful!"

@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../kubernetes-manifests
+
+images:
+  - name: adservice
+    newName: ghcr.io/estherab1227/adservice
+    newTag: latest
+  - name: cartservice
+    newName: ghcr.io/estherab1227/cartservice
+    newTag: latest
+  - name: checkoutservice
+    newName: ghcr.io/estherab1227/checkoutservice
+    newTag: latest
+  - name: currencyservice
+    newName: ghcr.io/estherab1227/currencyservice
+    newTag: latest
+  - name: emailservice
+    newName: ghcr.io/estherab1227/emailservice
+    newTag: latest
+  - name: frontend
+    newName: ghcr.io/estherab1227/frontend
+    newTag: latest
+  - name: paymentservice
+    newName: ghcr.io/estherab1227/paymentservice
+    newTag: latest
+  - name: productcatalogservice
+    newName: ghcr.io/estherab1227/productcatalogservice
+    newTag: latest
+  - name: recommendationservice
+    newName: ghcr.io/estherab1227/recommendationservice
+    newTag: latest
+  - name: shippingservice
+    newName: ghcr.io/estherab1227/shippingservice
+    newTag: latest
+
+patches:
+  - target:
+      version: v1
+      kind: Service
+      name: frontend-external
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30080
